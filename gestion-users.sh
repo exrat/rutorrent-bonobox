@@ -156,6 +156,10 @@ if FONCYES "$VALIDE"; then
 			3) # suppression utilisateur
 				"$CMDECHO" ""; set "214"; FONCTXT "$1"; "$CMDECHO" -e "${CGREEN}$TXT1 ${CEND}"
 				read -r USER
+				if [ -z "$USER" ]; then
+					"$CMDECHO" "Nom d'utilisateur vide"
+					return
+				fi
 				"$CMDECHO" ""; set "282" "284"; FONCTXT "$1" "$2"; "$CMDECHO" -n -e "${CGREEN}$TXT1${CEND} ${CYELLOW}$USER${CEND} ${CGREEN}$TXT2 ${CEND}"
 				read -r SUPPR
 
@@ -170,8 +174,8 @@ if FONCYES "$VALIDE"; then
 					# stop utilisateur
 					FONCSERVICE stop "$USER"-rtorrent
 
-                    # stop irssi retro-compatible
-					if [ -f "/etc/init.d/"$USER"-irssi" ]; then
+					# stop irssi retro-compatible
+					if [ -f "/etc/init.d/${USER}-irssi" ]; then
 						FONCSERVICE stop "$USER"-irssi
 					fi
 
@@ -179,12 +183,12 @@ if FONCYES "$VALIDE"; then
 					"$CMDPKILL" -u "$USER"
 
 					# suppression script irssi retro-compatible
-					if [ -f "/etc/init.d/"$USER"-irssi" ]; then
-						"$CMDRM" /etc/init.d/"$USER"-irssi
+					if [ -f "/etc/init.d/${USER}-irssi" ]; then
+						"$CMDRM" "/etc/init.d/${USER}-irssi"
 						"$CMDUPDATERC" "$USER"-irssi remove
 					fi
 
-					"$CMDRM" /etc/init.d/"$USER"-rtorrent
+					"$CMDRM" "/etc/init.d/${USER}-rtorrent"
 					"$CMDUPDATERC" "$USER"-rtorrent remove
 
 					# suppression configuration rutorrent
